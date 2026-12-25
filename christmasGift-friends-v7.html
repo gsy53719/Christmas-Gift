@@ -350,12 +350,22 @@
 
   <script>
     // 填入你的 Supabase 项目配置（Project Settings -> API）
-    const SUPABASE_URL = "https://ducvkrujesrlybklbwss.supabase.co";       // 例如: "https://xxxx.supabase.co"
-    const SUPABASE_ANON_KEY = "sb_publishable_NghZi4xX-Cq25e8O-l0iiw_h7dJeVs0";  // 例如: "eyJhbGciOi..."
+    const SUPABASE_BASE_URL = "https://ducvkrujesrlybklbwss.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_NghZi4xX-Cq25e8O-l0iiw_h7dJeVs0";
     const SUPABASE_TABLE = "blindbox_claims";
 
     const MY_CLAIM_KEY = "xmas_blindbox_my_claim_v7";
     const CLIENT_ID_KEY = "xmas_client_id_v7";
+
+    function getSupabaseHeaders(extra = {}) {
+      const key = SUPABASE_ANON_KEY.trim();
+      const headers = { apikey: key, ...extra };
+      if (key.startsWith("eyJ")) {
+        headers.Authorization = `Bearer ${key}`;
+      }
+      return headers;
+    }
+
 
     const CHARACTERS = [
       {
@@ -461,14 +471,9 @@
 
     async function fetchRemoteClaims() {
       if (!isBackendConfigured) return false;
-      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=box_id,claimed_by,claimed_at`;
-      const res = await fetch(url, {
-        cache: "no-store",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
+      const baseUrl = SUPABASE_BASE_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1\/?$/, "");
+      const url = `${baseUrl}/rest/v1/${SUPABASE_TABLE}?select=box_id,claimed_by,claimed_at`;
+      const res = await fetch(url, { cache: "no-store", headers: getSupabaseHeaders() });
       if (!res.ok) throw new Error("fetch failed");
       const rows = await res.json();
       const nextMap = {};
@@ -488,17 +493,17 @@
       if (!isBackendConfigured) {
         return { ok: false, reason: "no_backend" };
       }
-      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`;
+      const baseUrl = SUPABASE_BASE_URL.trim().replace(/\/+$/, "").replace(/\/rest\/v1\/?$/, "");
+      const url = `${baseUrl}/rest/v1/${SUPABASE_TABLE}`;
       const res = await fetch(url, {
         method: "POST",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        headers: getSupabaseHeaders({
           "Content-Type": "application/json",
           Prefer: "return=representation"
-        },
+        }),
         body: JSON.stringify({ box_id: charId, claimed_by: CLIENT_ID })
       });
+
       if (res.status === 409) {
         await fetchRemoteClaims();
         return { ok: false, reason: "already_claimed" };
