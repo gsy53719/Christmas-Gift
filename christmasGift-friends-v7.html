@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>🎄 圣诞盲盒 · 限定版 🎄</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pine: #133b36;
+      --mint: #8ce0c3;
+      --gold: #ffd479;
+      --cream: #f7fbf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #1d4e47 0%, #102a36 52%, #091522 100%);
+      color: var(--cream);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-cute {
+      font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', cursive, sans-serif;
+    }
+
+    #introGate {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: radial-gradient(circle at 50% 35%, rgba(25, 76, 70, 0.96), rgba(9, 21, 34, 0.98));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #introGate.is-leaving {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    @keyframes santaFlyAcross {
+      0%   { transform: translate(-36vw, 22vh) rotate(-7deg) scale(0.86); opacity: 0; }
+      10%  { opacity: 1; }
+      50%  { transform: translate(38vw, 8vh) rotate(2deg) scale(1.03); opacity: 1; }
+      88%  { opacity: 1; }
+      100% { transform: translate(124vw, 16vh) rotate(7deg) scale(0.92); opacity: 0; }
+    }
+    .santa-fly-anim {
+      animation: santaFlyAcross 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ambient-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: blobDrift 15s ease-in-out infinite alternate;
+    }
+    @keyframes blobDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-24px, 18px) scale(1.14); }
+    }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+    .character-card {
+      animation: cardFloat 4.3s ease-in-out infinite;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease, opacity 0.35s ease;
+      cursor: pointer;
+    }
+    .character-card:nth-child(2) { animation-delay: 0.45s; }
+    .character-card:nth-child(3) { animation-delay: 0.9s; }
+    .character-card:nth-child(4) { animation-delay: 0.3s; }
+    .character-card:nth-child(5) { animation-delay: 0.75s; }
+    .character-card:nth-child(6) { animation-delay: 0.55s; }
+
+    .character-card.is-unlocked:hover {
+      transform: translateY(-9px) scale(1.03);
+      filter: drop-shadow(0 14px 24px rgba(140, 224, 195, 0.28));
+      z-index: 10;
+    }
+    .character-card.is-claimed-locked {
+      animation: none;
+      cursor: not-allowed;
+      filter: grayscale(70%) brightness(0.58);
+      opacity: 0.5;
+    }
+
+    @keyframes giftShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-10deg) scale(1.05); }
+      30% { transform: rotate(10deg) scale(1.08); }
+      45% { transform: rotate(-8deg) scale(1.07); }
+      60% { transform: rotate(8deg) scale(1.05); }
+    }
+    .shake-anim { animation: giftShake 0.85s ease-in-out forwards; }
+
+    @keyframes lidFly {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-115px) rotate(-22deg) scale(0.75); opacity: 0; }
+    }
+    .lid-fly { animation: lidFly 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.55) translateY(20px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in { animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    .glass-panel {
+      background: linear-gradient(150deg, rgba(247, 251, 248, 0.13), rgba(140, 224, 195, 0.05));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(140, 224, 195, 0.28);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .glass-modal {
+      background: linear-gradient(160deg, rgba(18, 52, 54, 0.98), rgba(12, 26, 42, 0.98));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 212, 121, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .opened-glow {
+      box-shadow: 0 0 24px rgba(255, 212, 121, 0.45);
+      border-color: rgba(255, 212, 121, 0.85) !important;
+    }
+
+    .gift-icon-bubble {
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.18), rgba(140, 224, 195, 0.06));
+      border: 1px solid rgba(255, 212, 121, 0.35);
+      box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #8ce0c3 0%, #ffd479 100%);
+      color: #0b2421;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-mint:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(140, 224, 195, 0.35); }
+    .btn-mint:active { transform: scale(0.96); }
+
+    #snowCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+    }
+    #snowCanvas { z-index: 1; }
+    #confettiCanvas { z-index: 60; }
+  </style>
+</head>
+<body class="w-full min-h-dvh flex flex-col">
+
+  <svg class="hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="friendSleighBody" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8ce0c3"/>
+        <stop offset="55%" stop-color="#2e9e7e"/>
+        <stop offset="100%" stop-color="#134e4a"/>
+      </linearGradient>
+      <linearGradient id="friendGoldRunner" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#fff1c2"/>
+        <stop offset="50%" stop-color="#ffd479"/>
+        <stop offset="100%" stop-color="#c4821f"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div id="santaFlyLayer" class="fixed inset-0 pointer-events-none z-[85] overflow-hidden">
+    <div id="santaSleighFlyer" class="hidden absolute top-8 left-0 w-56 sm:w-72">
+      <svg viewBox="0 0 320 140" class="w-full h-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]">
+        <path d="M188 76 Q216 66 244 62" fill="none" stroke="#ffd479" stroke-width="2" stroke-dasharray="4 2" opacity="0.9"/>
+        <g transform="translate(232, 34)">
+          <path d="M18 22 L10 6 M28 20 L36 5" fill="none" stroke="#d8a47f" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="26" cy="46" rx="22" ry="13" fill="#b97b52" stroke="#5d351d" stroke-width="2.2"/>
+          <circle cx="46" cy="32" r="11" fill="#c9895e" stroke="#5d351d" stroke-width="2.2"/>
+          <circle cx="56" cy="33" r="4.2" fill="#ff4d6d"/>
+          <circle cx="45" cy="30" r="2.2" fill="#2b170d"/>
+        </g>
+        <path d="M36 106 Q52 126 86 126 L186 126 Q214 126 226 100" fill="none" stroke="url(#friendGoldRunner)" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M46 66 L198 66 Q190 106 156 110 L76 110 Q50 108 46 66 Z" fill="url(#friendSleighBody)" stroke="#0d3330" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M118 68 Q144 48 172 68 L166 96 L120 96 Z" fill="#e34d5b" stroke="#5c111b" stroke-width="2.4"/>
+        <circle cx="146" cy="46" r="17.5" fill="#fad5b9" stroke="#5b3722" stroke-width="2.4"/>
+        <path d="M124 41 Q146 6 176 38 L162 46 Q146 27 130 46 Z" fill="#e34d5b" stroke="#5b3722" stroke-width="2.4"/>
+        <rect x="124" y="38" width="44" height="10" rx="5" fill="#fff7ea"/>
+        <path d="M129 54 Q146 78 164 54 Q146 66 129 54 Z" fill="#ffffff"/>
+        <circle cx="140" cy="45" r="2.3" fill="#2b1b12"/>
+        <circle cx="153" cy="45" r="2.3" fill="#2b1b12"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="introGate" role="dialog" aria-label="开场召唤">
+    <div id="flyCue" class="flex flex-col items-center justify-center text-center px-6 select-none">
+      <div class="text-xs tracking-[0.28em] uppercase text-emerald-200/80 mb-2">Santa is on the way</div>
+      <p id="flyCueText" class="font-cute text-2xl sm:text-3xl text-amber-200">
+        点一下召唤圣诞老人～
+      </p>
+      <button id="summonIntroBtn" type="button" class="btn-mint font-cute text-lg sm:text-xl px-8 py-3 rounded-full mt-6 shadow-lg">
+        🔔 召唤圣诞老人
+      </button>
+    </div>
+  </div>
+
+  <div class="ambient-blob w-80 h-80 bg-emerald-400 top-6 -left-20"></div>
+  <div class="ambient-blob w-96 h-96 bg-amber-300 top-1/3 -right-24" style="animation-delay: -6s;"></div>
+  <div class="ambient-blob w-72 h-72 bg-sky-400 bottom-4 left-1/4" style="animation-delay: -10s;"></div>
+
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="fixed top-4 right-4 z-40 flex items-center gap-2" style="padding-top: env(safe-area-inset-top);">
+    <audio
+      id="vocalAudio"
+      src="https://raw.githubusercontent.com/gsy53719/Christmas-Gift/main/We%20Wish%20You%20a%20Merry%20Christmas%20%23shorts%23song%23lyrics%23christmas%23carol%23wewishyouamerrychristmas.mp3"
+      preload="auto"
+      loop
+      playsinline
+    ></audio>
+    <audio
+      id="bellAudio"
+      src="https://raw.githubusercontent.com/gsy53719/Christmas-Gift/main/Christmas%20Bells%20Sound%20Effect.mp3"
+      preload="auto"
+      playsinline
+    ></audio>
+    <button id="muteBtn" class="glass-panel h-10 px-3.5 rounded-full flex items-center gap-1.5 text-emerald-100 hover:bg-white/15 transition active:scale-95">
+      <span id="muteIcon">🔇</span>
+      <span id="muteLabel" class="text-xs font-medium">开启音乐</span>
+    </button>
+  </div>
+
+  <div id="bgmHint" class="hidden fixed top-16 right-4 z-40 glass-panel rounded-2xl px-3.5 py-2 text-xs text-emerald-100">
+    点右上角按钮即可播放背景音乐
+  </div>
+
+  <div id="lockToast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] glass-panel border border-amber-300/50 rounded-full px-5 py-2.5 text-xs sm:text-sm text-amber-200 shadow-2xl pointer-events-none"></div>
+
+  <main class="relative z-10 w-full max-w-none flex-1 min-h-dvh flex flex-col justify-between px-4 sm:px-8 lg:px-10 py-8 sm:py-10">
+    <div class="text-center w-full max-w-4xl mx-auto pt-4">
+      <p class="text-xs sm:text-sm tracking-[0.22em] uppercase text-emerald-200/80 mb-1.5">
+        Merry Christmas · Friends Only
+      </p>
+      <h1 class="font-cute text-3xl sm:text-5xl lg:text-6xl text-amber-200 drop-shadow-[0_4px_18px_rgba(140,224,195,0.28)]">
+        圣诞盲盒 · 抽个好彩头
+      </h1>
+      <p id="selectionStatusText" class="mt-2.5 text-xs sm:text-sm text-emerald-50/85 leading-relaxed">
+        正在同步盲盒状态…
+      </p>
+    </div>
+
+    <section id="charactersGrid" class="w-full my-8 sm:my-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 items-stretch"></section>
+
+    <div class="flex flex-col items-center gap-2 pb-2" style="padding-bottom: env(safe-area-inset-bottom);">
+      <button id="finalCardBtn" disabled class="btn-mint font-cute text-lg sm:text-xl px-9 py-3 rounded-full opacity-45 cursor-not-allowed transition">
+        🍻 打开圣诞留言卡
+      </button>
+      <p id="finalHint" class="text-xs text-emerald-200/75">拆开一个盲盒后，就能解锁留言卡</p>
+      <p id="syncHint" class="mt-2 text-[11px] text-emerald-100/55 text-center max-w-xl">
+        未配置 Supabase 时会拒绝抢占锁定，避免误以为跨设备已生效；填入 URL 与 anon key 后即可跨设备锁定。
+      </p>
+    </div>
+  </main>
+
+  <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-modal rounded-3xl w-full max-w-md p-6 sm:p-7 relative text-center pop-in">
+      <button id="closeGiftModal" class="sticky top-0 float-right z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-emerald-100 flex items-center justify-center transition">
+        ✕
+      </button>
+      <div id="modalCharBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-300/15 border border-emerald-300/30 text-xs text-amber-200 mb-3"></div>
+
+      <div id="unwrapStage" class="py-6 flex flex-col items-center justify-center">
+        <div id="giftBoxAnim" class="relative w-28 h-28 flex flex-col items-center justify-center">
+          <div id="boxLid" class="w-32 h-8 rounded-xl shadow-lg border border-white/25 flex items-center justify-center z-10" style="background:#2e9e7e;">
+            <div class="w-6 h-full" style="background:#ffd479;"></div>
+          </div>
+          <div class="w-28 h-20 rounded-b-2xl shadow-xl border border-white/20 flex items-center justify-center -mt-1" style="background:#1f7a62;">
+            <div class="w-6 h-full" style="background:#ffd479;"></div>
+          </div>
+        </div>
+        <p class="mt-4 text-sm text-emerald-100/90 animate-pulse">正在拆开盲盒…</p>
+      </div>
+
+      <div id="revealStage" class="hidden flex-col items-center">
+        <div class="gift-icon-bubble w-28 h-28 rounded-full flex items-center justify-center p-4 my-3" id="revealGiftIcon"></div>
+        <h3 id="revealGiftTitle" class="font-cute text-2xl sm:text-3xl text-amber-200"></h3>
+        <p id="revealGiftMsg" class="mt-3 text-sm text-emerald-50/90 leading-relaxed px-2"></p>
+        <div class="mt-6 w-full flex flex-col gap-2.5">
+          <button id="openCardFromModalBtn" class="btn-mint font-cute text-base py-2.5 rounded-full w-full">
+            🍻 看圣诞留言卡
+          </button>
+          <p class="text-[11px] text-emerald-200/70">已全网锁定归属，不可重置</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="finalModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-modal rounded-3xl w-full max-w-md p-6 sm:p-8 relative text-center pop-in border-2 border-emerald-300/50">
+      <button id="closeFinalModal" class="sticky top-0 float-right z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-emerald-100 flex items-center justify-center transition">
+        ✕
+      </button>
+      <div class="text-4xl mb-2">🎄🍻✨</div>
+      <h2 class="font-cute text-2xl sm:text-3xl text-amber-200">圣诞快乐，牛马们</h2>
+      <div class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-300/15 border border-emerald-300/30 text-xs sm:text-sm text-emerald-100">
+        <span>抽中：</span>
+        <strong id="chosenGiftName" class="text-amber-200"></strong>
+      </div>
+      <div class="my-5 p-5 rounded-2xl bg-white/5 border border-emerald-200/25 text-sm sm:text-base text-emerald-50 leading-loose text-left whitespace-pre-line max-h-[34vh] overflow-y-auto">
+这阵子大家都在各自的坑里忙，能一起吐槽、一起撑过工作的日子已经很值了。
+
+祝你圣诞快乐，少一点莫名其妙的 bug 和返工，多一点准点下班、少点勾心斗角。改天有空再约一顿！
+      </div>
+      <div class="text-right text-sm text-amber-200/90 pr-2">—— 诗永</div>
+      <button id="finalSparkBtn" class="btn-mint font-cute text-base px-6 py-2.5 rounded-full mt-5">
+        再撒一把彩带 ✨
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 填入你的 Supabase 项目配置（Project Settings -> API）
+    const SUPABASE_URL = "https://ducvkrujesrlybklbwss.supabase.co/rest/v1/";       // 例如: "https://xxxx.supabase.co"
+    const SUPABASE_ANON_KEY = "sb_publishable_NghZi4xX-Cq25e8O-l0iiw_h7dJeVs0";  // 例如: "eyJhbGciOi..."
+    const SUPABASE_TABLE = "blindbox_claims";
+
+    const MY_CLAIM_KEY = "xmas_blindbox_my_claim_v7";
+    const CLIENT_ID_KEY = "xmas_client_id_v7";
+
+    const CHARACTERS = [
+      {
+        id: "squirrel",
+        name: "松果鼠",
+        subtitle: "Acorn Buddy",
+        giftTitle: "吃饭免金牌",
+        giftMessage: "养好胃才有力气干活儿。",
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full"><circle cx="80" cy="84" r="46" fill="#d99b66" stroke="#5c3618" stroke-width="3"/><circle cx="46" cy="54" r="14" fill="#d99b66" stroke="#5c3618" stroke-width="3"/><circle cx="114" cy="54" r="14" fill="#d99b66" stroke="#5c3618" stroke-width="3"/><circle cx="64" cy="80" r="5" fill="#2b1b12"/><circle cx="96" cy="80" r="5" fill="#2b1b12"/><ellipse cx="80" cy="92" rx="16" ry="11" fill="#fff3e4"/><circle cx="80" cy="89" r="4" fill="#5c3618"/><path d="M72 99 Q80 105 88 99" fill="none" stroke="#5c3618" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        giftSvg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="14" y="24" width="72" height="52" rx="10" fill="#ffd479" stroke="#b57614" stroke-width="3.5"/><rect x="21" y="31" width="58" height="38" rx="6" fill="#fff6df" stroke="#d99a29" stroke-width="2" stroke-dasharray="4 3"/><path d="M38 40v20M34 40v8a4 4 0 0 0 8 0v-8M62 40v20M62 40c4 0 6 4 6 9h-6" fill="none" stroke="#b57614" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="70" r="2.5" fill="#d99a29"/></svg>`
+      },
+      {
+        id: "shiba",
+        name: "雪团柴",
+        subtitle: "Chill Shiba",
+        giftTitle: "香薰",
+        giftMessage: "忙完一轮换换空气，挑个不容易踩雷的味型，摆在桌边或房间里缓缓神。",
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full"><ellipse cx="80" cy="86" rx="48" ry="40" fill="#f0a85a" stroke="#5c3412" stroke-width="3"/><polygon points="40,66 34,30 68,52" fill="#f0a85a" stroke="#5c3412" stroke-width="3"/><polygon points="120,66 126,30 92,52" fill="#f0a85a" stroke="#5c3412" stroke-width="3"/><circle cx="63" cy="82" r="4.5" fill="#26180d"/><circle cx="97" cy="82" r="4.5" fill="#26180d"/><path d="M52 104 Q80 122 108 104 L104 122 L56 122 Z" fill="#fff7ec"/><circle cx="80" cy="92" r="4.5" fill="#26180d"/></svg>`,
+        giftSvg: `<svg viewBox="0 0 100 100" class="w-full h-full"><line x1="44" y1="42" x2="28" y2="14" stroke="#d8a47f" stroke-width="3.2" stroke-linecap="round"/><line x1="50" y1="42" x2="50" y2="10" stroke="#c78b5b" stroke-width="3.2" stroke-linecap="round"/><line x1="56" y1="42" x2="72" y2="16" stroke="#d8a47f" stroke-width="3.2" stroke-linecap="round"/><rect x="40" y="38" width="20" height="8" rx="2" fill="#e2b462" stroke="#8a5a18" stroke-width="2"/><rect x="28" y="46" width="44" height="38" rx="12" fill="#e6f7f1" fill-opacity="0.88" stroke="#6ec2a6" stroke-width="3"/><path d="M30 62h40v10a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10V62z" fill="#8ce0c3" opacity="0.78"/><rect x="37" y="54" width="26" height="14" rx="4" fill="#ffffff" stroke="#8ce0c3" stroke-width="1.5"/><line x1="42" y1="61" x2="58" y2="61" stroke="#2e9e7e" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "penguin",
+        name: "企鹅班长",
+        subtitle: "Shift Lead",
+        giftTitle: "腰背靠垫",
+        giftMessage: "平时坐久了容易腰背酸，希望你在忙碌的工作里也能坐得舒服。",
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full"><ellipse cx="80" cy="86" rx="44" ry="48" fill="#263b52" stroke="#101a26" stroke-width="3"/><ellipse cx="80" cy="96" rx="28" ry="32" fill="#f7fbf8"/><circle cx="64" cy="76" r="4.5" fill="#fff"/><circle cx="96" cy="76" r="4.5" fill="#fff"/><circle cx="65" cy="76" r="2.2" fill="#101a26"/><circle cx="95" cy="76" r="2.2" fill="#101a26"/><polygon points="73,84 87,84 80,95" fill="#ff9f43"/></svg>`,
+        giftSvg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M22 30 Q50 18 78 30 Q86 52 78 74 Q50 84 22 74 Q14 52 22 30 Z" fill="#a7e6cf" stroke="#2e8b6f" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 36 Q50 28 74 36" fill="none" stroke="#eafff7" stroke-width="3" stroke-linecap="round"/><path d="M30 52 Q50 62 70 52" fill="none" stroke="#53b396" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="48" r="4" fill="#2e8b6f"/><circle cx="50" cy="48" r="1.6" fill="#ffd479"/></svg>`
+      },
+      {
+        id: "deer",
+        name: "小鹿邮差",
+        subtitle: "Parcel Deer",
+        giftTitle: "小零食",
+        giftMessage: "随手垫垫肚子的快乐补给，独立包装方便分着吃，也方便线下认领。",
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full"><path d="M62 52 L48 28 M102 52 L116 28" stroke="#8c5a32" stroke-width="5" stroke-linecap="round"/><ellipse cx="80" cy="86" rx="42" ry="38" fill="#c78b5b" stroke="#5c3618" stroke-width="3"/><circle cx="64" cy="80" r="4.5" fill="#2c1a0e"/><circle cx="96" cy="80" r="4.5" fill="#2c1a0e"/><circle cx="80" cy="91" r="6" fill="#e85d75"/><path d="M72 101 Q80 107 88 101" fill="none" stroke="#5c3618" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+        giftSvg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M26 20 L34 26 L42 20 L50 26 L58 20 L66 26 L74 20 L78 80 L66 74 L58 80 L50 74 L42 80 L34 74 L22 80 Z" fill="#ff9e6d" stroke="#b84a1e" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="34" width="40" height="30" rx="6" fill="#fff3e0" stroke="#e07b42" stroke-width="2"/><circle cx="50" cy="49" r="10" fill="#d9914c" stroke="#8a4b14" stroke-width="2"/><circle cx="46" cy="46" r="1.8" fill="#5c2f0c"/><circle cx="54" cy="48" r="1.8" fill="#5c2f0c"/><circle cx="49" cy="53" r="1.6" fill="#5c2f0c"/></svg>`
+      },
+      {
+        id: "ginger",
+        name: "姜饼阿呆",
+        subtitle: "Cookie Pal",
+        giftTitle: "趴睡枕头",
+        giftMessage: "午休的时候趴在软乎乎的枕头上充充电，醒来又是元气满满的你。",
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full"><circle cx="80" cy="86" r="45" fill="#c97a44" stroke="#693616" stroke-width="3"/><path d="M54 68 Q80 82 106 68" fill="none" stroke="#fff7ec" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="64" r="4" fill="#3a1f10"/><circle cx="94" cy="64" r="4" fill="#3a1f10"/><circle cx="80" cy="96" r="5" fill="#ff7b89"/><circle cx="80" cy="112" r="5" fill="#8ce0c3"/></svg>`,
+        giftSvg: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M18 52 C18 28, 82 28, 82 52 C82 70, 68 78, 58 70 L50 62 L42 70 C32 78, 18 70, 18 52 Z" fill="#c7e2ff" stroke="#4a82c4" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="48" rx="14" ry="8" fill="#eaf4ff" stroke="#7fb3e6" stroke-width="2"/><path d="M26 46 Q32 40 38 46" fill="none" stroke="#4a82c4" stroke-width="2.5" stroke-linecap="round"/><path d="M62 46 Q68 40 74 46" fill="none" stroke="#4a82c4" stroke-width="2.5" stroke-linecap="round"/><path d="M74 26 h6 l-6 7 h6" fill="none" stroke="#ffd479" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: "snowman",
+        name: "小雪人",
+        subtitle: "Cool Snowman",
+        giftTitle: "迷你电风扇",
+        giftMessage: "偶尔加班没空调怕你闷热，随时给你送去一阵清爽的小凉风！",
+        svg: `<svg viewBox="0 0 160 160" class="w-full h-full"><circle cx="80" cy="86" r="44" fill="#f5fbff" stroke="#7fb3d5" stroke-width="3"/><path d="M50 62 Q80 22 110 62 Z" fill="#e8535c" stroke="#992a32" stroke-width="2.5"/><rect x="46" y="57" width="68" height="10" rx="5" fill="#ffd479" stroke="#996d1a" stroke-width="2"/><circle cx="80" cy="28" r="7" fill="#fff7ec"/><circle cx="66" cy="82" r="4.5" fill="#2c3e50"/><circle cx="94" cy="82" r="4.5" fill="#2c3e50"/><polygon points="78,88 98,93 78,97" fill="#ff8c42"/><path d="M64 108 Q80 116 96 108" fill="none" stroke="#2e9e7e" stroke-width="6" stroke-linecap="round"/></svg>`,
+        giftSvg: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="43" y="56" width="14" height="28" rx="7" fill="#d9f5ea" stroke="#2e9e7e" stroke-width="3"/><circle cx="50" cy="68" r="2.5" fill="#ffd479"/><circle cx="50" cy="36" r="24" fill="#f0fcf7" stroke="#2e9e7e" stroke-width="3.5"/><path d="M50 36 C42 20, 58 14, 60 28 C60 32, 54 34, 50 36 Z" fill="#8ce0c3" stroke="#2e9e7e" stroke-width="2"/><path d="M50 36 C66 36, 70 50, 56 50 C52 50, 50 42, 50 36 Z" fill="#8ce0c3" stroke="#2e9e7e" stroke-width="2"/><path d="M50 36 C38 48, 26 38, 34 28 C38 24, 46 32, 50 36 Z" fill="#8ce0c3" stroke="#2e9e7e" stroke-width="2"/><circle cx="50" cy="36" r="5" fill="#ffd479" stroke="#2e9e7e" stroke-width="2"/></svg>`
+      }
+    ];
+
+    const grid = document.getElementById("charactersGrid");
+    const finalCardBtn = document.getElementById("finalCardBtn");
+    const finalHint = document.getElementById("finalHint");
+    const statusText = document.getElementById("selectionStatusText");
+    const lockToast = document.getElementById("lockToast");
+
+    const giftModal = document.getElementById("giftModal");
+    const closeGiftModal = document.getElementById("closeGiftModal");
+    const modalCharBadge = document.getElementById("modalCharBadge");
+    const unwrapStage = document.getElementById("unwrapStage");
+    const revealStage = document.getElementById("revealStage");
+    const giftBoxAnim = document.getElementById("giftBoxAnim");
+    const boxLid = document.getElementById("boxLid");
+    const revealGiftIcon = document.getElementById("revealGiftIcon");
+    const revealGiftTitle = document.getElementById("revealGiftTitle");
+    const revealGiftMsg = document.getElementById("revealGiftMsg");
+    const openCardFromModalBtn = document.getElementById("openCardFromModalBtn");
+
+    const finalModal = document.getElementById("finalModal");
+    const closeFinalModal = document.getElementById("closeFinalModal");
+    const chosenGiftName = document.getElementById("chosenGiftName");
+    const finalSparkBtn = document.getElementById("finalSparkBtn");
+
+    function getClientId() {
+      let id = localStorage.getItem(CLIENT_ID_KEY);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2, 12);
+        localStorage.setItem(CLIENT_ID_KEY, id);
+      }
+      return id;
+    }
+    const CLIENT_ID = getClientId();
+    const isBackendConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+    let claimedMap = {}; // { [charId]: { claimed_by: string, claimed_at: string } }
+    let myClaimId = localStorage.getItem(MY_CLAIM_KEY) || null;
+    let toastTimer = null;
+
+    function showLockToast(msg) {
+      lockToast.textContent = msg;
+      lockToast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => lockToast.classList.add("hidden"), 2500);
+    }
+
+    async function fetchRemoteClaims() {
+      if (!isBackendConfigured) return false;
+      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=box_id,claimed_by,claimed_at`;
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error("fetch failed");
+      const rows = await res.json();
+      const nextMap = {};
+      for (const r of rows) {
+        nextMap[r.box_id] = { claimed_by: r.claimed_by, claimed_at: r.claimed_at };
+      }
+      claimedMap = nextMap;
+      const mine = Object.keys(claimedMap).find(k => claimedMap[k].claimed_by === CLIENT_ID);
+      if (mine) {
+        myClaimId = mine;
+        localStorage.setItem(MY_CLAIM_KEY, myClaimId);
+      }
+      return true;
+    }
+
+    async function claimBoxRemote(charId) {
+      if (!isBackendConfigured) {
+        return { ok: false, reason: "no_backend" };
+      }
+      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({ box_id: charId, claimed_by: CLIENT_ID })
+      });
+      if (res.status === 409) {
+        await fetchRemoteClaims();
+        return { ok: false, reason: "already_claimed" };
+      }
+      if (!res.ok) {
+        return { ok: false, reason: "network_error" };
+      }
+      await fetchRemoteClaims();
+      myClaimId = charId;
+      localStorage.setItem(MY_CLAIM_KEY, myClaimId);
+      return { ok: true };
+    }
+
+    function getMyChosen() {
+      if (!myClaimId) return null;
+      return CHARACTERS.find(c => c.id === myClaimId) || null;
+    }
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      CHARACTERS.forEach(char => {
+        const claim = claimedMap[char.id];
+        const isMine = Boolean(claim && claim.claimed_by === CLIENT_ID);
+        const isClaimedByOther = Boolean(claim && !isMine);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("aria-disabled", isClaimedByOther ? "true" : "false");
+        btn.className = [
+          "character-card glass-panel w-full h-full rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center text-center relative",
+          isMine ? "opened-glow is-unlocked" : "",
+          isClaimedByOther ? "is-claimed-locked" : "is-unlocked"
+        ].join(" ");
+
+        const badgeText = isMine
+          ? `已抽中 · ${char.giftTitle}`
+          : isClaimedByOther
+            ? "已被选中 · 无法被选"
+            : "拆开看看";
+
+        const badgeClass = isMine
+          ? "bg-amber-300/20 text-amber-200 border border-amber-300/50"
+          : isClaimedByOther
+            ? "bg-rose-400/15 text-rose-200 border border-rose-300/35"
+            : "bg-white/10 text-emerald-100/80";
+
+        btn.innerHTML = `
+          <div class="w-24 h-24 sm:w-28 sm:h-28">${char.svg}</div>
+          <div class="mt-2 font-cute text-lg sm:text-xl text-amber-200">${char.name}</div>
+          <div class="text-[11px] text-emerald-100/65">${char.subtitle}</div>
+          <div class="mt-2.5 px-2.5 py-0.5 rounded-full text-[11px] ${badgeClass}">
+            ${badgeText}
+          </div>
+        `;
+
+        btn.addEventListener("click", async () => {
+          if (!isBackendConfigured) {
+            showLockToast("未配置共享数据库，请先填 SUPABASE_URL 与 ANON_KEY");
+            return;
+          }
+          try {
+            await fetchRemoteClaims();
+          } catch (_) {}
+
+          const latestClaim = claimedMap[char.id];
+          if (latestClaim && latestClaim.claimed_by === CLIENT_ID) {
+            openGiftModal(char, false);
+            return;
+          }
+          if (latestClaim) {
+            renderGrid();
+            syncFinal();
+            showLockToast(`「${char.name}」已被选中，无法被选`);
+            return;
+          }
+          if (myClaimId && myClaimId !== char.id) {
+            showLockToast("你已经抽过自己的盲盒啦，不能再选其他盒");
+            return;
+          }
+
+          const res = await claimBoxRemote(char.id);
+          renderGrid();
+          syncFinal();
+
+          if (!res.ok) {
+            if (res.reason === "already_claimed") {
+              showLockToast(`刚刚被别人抢先选中啦，「${char.name}」无法被选`);
+            } else {
+              showLockToast("同步失败，请稍后再试");
+            }
+            return;
+          }
+          openGiftModal(char, true);
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function syncFinal() {
+      const chosen = getMyChosen();
+      const claimedCount = Object.keys(claimedMap).length;
+      if (!isBackendConfigured) {
+        statusText.textContent = "待接入共享后端：填入 Supabase 配置后，另一台设备打开将实时锁定已选盲盒。";
+        finalCardBtn.disabled = true;
+        finalCardBtn.classList.add("opacity-45", "cursor-not-allowed");
+        finalHint.textContent = "接入共享数据库后解锁抽签与留言卡";
+        return;
+      }
+      if (chosen) {
+        finalCardBtn.disabled = false;
+        finalCardBtn.classList.remove("opacity-45", "cursor-not-allowed");
+        finalHint.textContent = `已抽中「${chosen.name} · ${chosen.giftTitle}」（全网已锁定）`;
+        statusText.textContent = `已选 ${claimedCount}/6 个盲盒；被选中的盲盒在任何设备上都无法再选。`;
+      } else {
+        finalCardBtn.disabled = true;
+        finalCardBtn.classList.add("opacity-45", "cursor-not-allowed");
+        finalHint.textContent = "拆开一个盲盒后，就能解锁留言卡";
+        statusText.textContent = `6 个盲盒先到先得（已选 ${claimedCount}/6），已被选中的会锁定。`;
+      }
+    }
+
+    function openGiftModal(char, playUnwrap) {
+      modalCharBadge.textContent = `${char.name} · ${char.subtitle}`;
+      revealGiftIcon.innerHTML = char.giftSvg;
+      revealGiftTitle.textContent = char.giftTitle;
+      revealGiftMsg.textContent = char.giftMessage;
+      giftModal.classList.remove("hidden");
+      giftModal.classList.add("flex");
+
+      if (!playUnwrap) {
+        unwrapStage.classList.add("hidden");
+        revealStage.classList.remove("hidden");
+        revealStage.classList.add("flex");
+        return;
+      }
+
+      unwrapStage.classList.remove("hidden");
+      revealStage.classList.add("hidden");
+      revealStage.classList.remove("flex");
+      giftBoxAnim.classList.remove("shake-anim");
+      boxLid.classList.remove("lid-fly");
+      void giftBoxAnim.offsetWidth;
+      giftBoxAnim.classList.add("shake-anim");
+
+      setTimeout(() => { boxLid.classList.add("lid-fly"); launchConfetti(65); }, 650);
+      setTimeout(() => {
+        unwrapStage.classList.add("hidden");
+        revealStage.classList.remove("hidden");
+        revealStage.classList.add("flex");
+      }, 1200);
+    }
+
+    function openFinalModal() {
+      const chosen = getMyChosen();
+      if (!chosen) return;
+      chosenGiftName.textContent = `${chosen.name} · ${chosen.giftTitle}`;
+      giftModal.classList.remove("flex");
+      giftModal.classList.add("hidden");
+      finalModal.classList.remove("hidden");
+      finalModal.classList.add("flex");
+      launchConfetti(95);
+    }
+
+    closeGiftModal.addEventListener("click", () => { giftModal.classList.remove("flex"); giftModal.classList.add("hidden"); });
+    giftModal.addEventListener("click", (e) => { if (e.target === giftModal) { giftModal.classList.remove("flex"); giftModal.classList.add("hidden"); } });
+    openCardFromModalBtn.addEventListener("click", openFinalModal);
+    finalCardBtn.addEventListener("click", openFinalModal);
+    closeFinalModal.addEventListener("click", () => { finalModal.classList.remove("flex"); finalModal.classList.add("hidden"); });
+    finalModal.addEventListener("click", (e) => { if (e.target === finalModal) { finalModal.classList.remove("flex"); finalModal.classList.add("hidden"); } });
+    finalSparkBtn.addEventListener("click", () => launchConfetti(100));
+
+    (() => {
+      const introGate = document.getElementById("introGate");
+      const summonIntroBtn = document.getElementById("summonIntroBtn");
+      const flyCueText = document.getElementById("flyCueText");
+      const flyer = document.getElementById("santaSleighFlyer");
+      const vocalAudio = document.getElementById("vocalAudio");
+      const bellAudio = document.getElementById("bellAudio");
+      const muteBtn = document.getElementById("muteBtn");
+      const muteIcon = document.getElementById("muteIcon");
+      const muteLabel = document.getElementById("muteLabel");
+      const bgmHint = document.getElementById("bgmHint");
+
+      if (vocalAudio) { vocalAudio.loop = true; vocalAudio.volume = 0.6; vocalAudio.muted = true; vocalAudio.pause(); }
+      if (bellAudio) { bellAudio.loop = false; bellAudio.volume = 0.75; bellAudio.muted = false; bellAudio.pause(); }
+
+      let isIntroPlaying = false, userMuted = false;
+      function syncMuteUI() {
+        if (!vocalAudio) return;
+        const isOff = vocalAudio.paused || vocalAudio.muted;
+        if (muteIcon) muteIcon.textContent = isOff ? "🔇" : "🔊";
+        if (muteLabel) muteLabel.textContent = isOff ? "开启音乐" : "静音";
+      }
+      async function playMainBgm() {
+        if (!vocalAudio || userMuted) return;
+        try {
+          bellAudio?.pause(); vocalAudio.loop = true; vocalAudio.muted = false; vocalAudio.currentTime = 0;
+          await vocalAudio.play(); bgmHint?.classList.add("hidden");
+        } catch (_) {
+          bgmHint?.classList.remove("hidden");
+          if (bgmHint) bgmHint.textContent = "点右上角按钮即可播放背景音乐";
+        }
+        syncMuteUI();
+      }
+      summonIntroBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isIntroPlaying) return;
+        isIntroPlaying = true; summonIntroBtn.disabled = true;
+        if (flyCueText) flyCueText.textContent = "叮叮叮～圣诞老人飞过啦…";
+        if (bellAudio) {
+          bellAudio.loop = false; bellAudio.muted = false;
+          try { bellAudio.pause(); bellAudio.currentTime = 0; bellAudio.play().catch(() => {}); } catch (_) {}
+        }
+        if (flyer) { flyer.classList.remove("hidden", "santa-fly-anim"); void flyer.offsetWidth; flyer.classList.add("santa-fly-anim"); }
+        setTimeout(async () => {
+          flyer?.classList.add("hidden"); introGate?.classList.add("is-leaving"); launchConfetti(60);
+          await playMainBgm(); setTimeout(() => introGate?.remove(), 680);
+        }, 2650);
+      });
+      muteBtn?.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!vocalAudio) return;
+        if (vocalAudio.paused || vocalAudio.muted) {
+          userMuted = false; vocalAudio.muted = false; await vocalAudio.play().catch(() => {}); bgmHint?.classList.add("hidden");
+        } else { userMuted = true; vocalAudio.muted = true; vocalAudio.pause(); }
+        syncMuteUI();
+      });
+      vocalAudio?.addEventListener("play", syncMuteUI);
+      vocalAudio?.addEventListener("pause", syncMuteUI);
+      syncMuteUI();
+    })();
+
+    const snowCanvas = document.getElementById("snowCanvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let flakes = [], particles = [];
+
+    function resize() { snowCanvas.width = confettiCanvas.width = window.innerWidth; snowCanvas.height = confettiCanvas.height = window.innerHeight; }
+    function initSnow() {
+      flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * snowCanvas.width, y: Math.random() * snowCanvas.height,
+        r: 1.2 + Math.random() * 2.5, vy: 0.6 + Math.random() * 1.3,
+        vx: -0.4 + Math.random() * 0.8, alpha: 0.35 + Math.random() * 0.55
+      }));
+    }
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      flakes.forEach(f => {
+        f.y += f.vy; f.x += f.vx;
+        if (f.y > snowCanvas.height) { f.y = -6; f.x = Math.random() * snowCanvas.width; }
+        snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(247, 251, 248, ${f.alpha})`; snowCtx.fill();
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    function launchConfetti(count = 80) {
+      const colors = ["#8ce0c3", "#ffd479", "#7dd3fc", "#fca5a5", "#f7fbf8"];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: confettiCanvas.width * (0.3 + Math.random() * 0.4), y: confettiCanvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 10, vy: -4 - Math.random() * 7,
+          size: 4 + Math.random() * 5, color: colors[Math.floor(Math.random() * colors.length)],
+          life: 65 + Math.random() * 35
+        });
+      }
+    }
+    function drawConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life--;
+        confettiCtx.fillStyle = p.color; confettiCtx.globalAlpha = Math.max(0, p.life / 100);
+        confettiCtx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+      });
+      confettiCtx.globalAlpha = 1;
+      requestAnimationFrame(drawConfetti);
+    }
+
+    window.addEventListener("resize", resize);
+    resize(); initSnow(); drawSnow(); drawConfetti();
+
+    (async () => {
+      if (isBackendConfigured) {
+        try { await fetchRemoteClaims(); } catch (_) {}
+      }
+      renderGrid();
+      syncFinal();
+      if (isBackendConfigured) {
+        setInterval(async () => {
+          try {
+            await fetchRemoteClaims();
+            renderGrid();
+            syncFinal();
+          } catch (_) {}
+        }, 3000);
+      }
+    })();
+  </script>
+</body>
+</html>
